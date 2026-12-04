@@ -1,0 +1,86 @@
+# Photo Picker
+
+A private website for two people who have too many photos. Each of you hearts photos on your own through three rounds until you each have a final list of an exact size. The picks stay hidden until you've both finished, then you compare them.
+
+It was built for a couple choosing engagement photos from thousands. It runs on one Cloudflare Worker with a D1 database and an R2 bucket, and fits the free tier for roughly 20,000 photos.
+
+Try the demo (sample images, a simulated partner, and everything stays in your browser): `/photo-picker/` on any deployment, or locally as below.
+
+## How it works
+
+You choose a final number N for each tab (for example Engagement, Travel, Us). Your list narrows over three rounds:
+
+| Round | Hearts | Photos you can hold |
+|---|---|---|
+| 1 | ♥ | N to 4N |
+| 2 | ♥♥ | N to 2N |
+| 3 | ♥♥♥ | exactly N |
+
+Hearts can be added freely. The next round unlocks once the one before is in range, and round 3 will not go past N. When both of you have finished a tab, Compare groups the photos by how many hearts each of you gave (S3 A3, S3 A2, and so on), so you can see at a glance who loved what, and it exports to CSV. A tab with fewer photos than a limit is capped at its own size.
+
+Other things it does:
+
+- **Tabs and albums.** Subfolders become albums. Create a new tab by adding photos to a new name.
+- **Viewed tracking.** Round 1 remembers which photos you've looked at, so a few thousand can be done over several sittings.
+- **Add photos from the browser.** The "Add photos" page shrinks each photo on the device, strips location data and uploads it. Originals never leave the device. The same photo added twice is stored once.
+- **Add photos from a computer.** `npm run photos:add` does the same from a folder, in bulk.
+- **Tag your originals.** `npm run photos:tag` writes each person's hearts into the original file names, for example `Sunset [A3 S2].jpg`. See [TAGGING.md](TAGGING.md).
+
+## Run it locally
+
+You need Node 20+ and a Cloudflare account (free).
+
+```bash
+npm install
+cp .dev.vars.example .dev.vars
+npx wrangler d1 create photo-picker   # paste the database_id into wrangler.jsonc
+npm run db:local
+npm run dev
+```
+
+Open the local URL and go to `/picks/`. In local mode a link at the top switches between the two people. To try it with photos, put some in `~/Photo Picks/Engagement/` and run `npm run photos:add:local`.
+
+## Deploy it
+
+1. **Create the storage.** `npx wrangler d1 create photo-picker`, then `npx wrangler r2 bucket create photo-picks`. Put the database id in `wrangler.jsonc`. Keep the bucket private.
+2. **Create a Cloudflare Access application** (Zero Trust, free for up to 50 users) for the path `/picks` on your domain, allowing only the two email addresses. Put your team domain in `ACCESS_TEAM_DOMAIN` and the application's audience tag in `PICKS_ACCESS_AUD`.
+3. **Say who is who.** `npx wrangler secret put PICKS_VOTERS` and enter `alex@example.com:Alex,sam@example.com:Sam`. The names must match `PICKS_NAMES`.
+4. **Migrate and deploy.** `npm run db:remote`, then `npm run deploy`.
+5. **Add photos.** Open `/picks/add/`, or run `npm run photos:add`.
+
+Until `PICKS_ACCESS_AUD` is set, the app is locked to everyone. `PICKS_LOCAL_BYPASS` is ignored once it is.
+
+## Limits
+
+Each photo is stored as a 2048 px viewing copy and a 480 px thumbnail, about 0.35–0.45 MB together. Against Cloudflare's published free tier (checked December 2026, so confirm before relying on them):
+
+| Resource | Free limit | Roughly |
+|---|---|---|
+| R2 storage | 10 GB | 22,000–30,000 photos |
+| Worker requests | 100,000 a day | Browsers cache images for a year; two people reviewing 3,000 photos use about 15,000 |
+| D1 | 5M rows read, 100k written a day | Plenty for two people |
+
+Plan on 500–3,000 photos per tab. Past about 10,000 in one tab, the page needs server-side paging, which isn't built.
+
+## Privacy
+
+- Pages and images are served only to signed-in users, with `noindex` headers.
+- Location and camera data are removed before upload.
+- Voting requires a JSON request, which blocks cross-site form posts.
+- Don't put a public photo bucket in front of this. The images are private by design.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| [`src/picks.js`](src/picks.js) | The API: sign-in, votes, uploads, funnel limits |
+| [`public/photo-picker/rules.js`](public/photo-picker/rules.js) | The funnel rules, shared by the server, the page and the demo |
+| [`public/photo-picker/app.js`](public/photo-picker/app.js) | The page. The signed-in app and the demo both run it |
+| [`public/photo-picker/demo.js`](public/photo-picker/demo.js) | The demo's in-browser backend |
+| [`public/picks/`](public/picks) | The signed-in pages, including Add photos |
+| [`scripts/`](scripts) | Bulk import, tagging, sample-image generator |
+| [`migrations/`](migrations) | D1 schema |
+
+## License
+
+MIT. The sample images in the demo are generated by `scripts/make-demo-photos.mjs`.

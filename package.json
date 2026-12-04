@@ -1,0 +1,22 @@
+{
+  "name": "photo-picker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A private site where two people heart photos through three rounds to a final number, then compare.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 migrations apply photo-picks --local",
+    "db:remote": "wrangler d1 migrations apply photo-picks --remote",
+    "photos:add": "node scripts/photos-add.mjs --remote",
+    "photos:add:local": "node scripts/photos-add.mjs --local",
+    "photos:tag": "node --disable-warning=ExperimentalWarning scripts/photos-tag.mjs --remote",
+    "demo:photos": "node scripts/make-demo-photos.mjs"
+  },
+  "devDependencies": {
+    "sharp": "0.35.5",
+    "wrangler": "4.164.0"
+  }
+}

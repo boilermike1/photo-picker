@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "photo-picker",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-12",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    // Only the signed-in app reaches the Worker. The demo at /photo-picker/ is a static page.
+    "run_worker_first": ["/picks", "/picks/*"]
+  },
+  "vars": {
+    // Your Cloudflare Zero Trust team domain, for example "your-team.cloudflareaccess.com".
+    "ACCESS_TEAM_DOMAIN": "your-team.cloudflareaccess.com",
+    // Audience tag of the Access application that protects /picks*. Empty = locked to everyone.
+    "PICKS_ACCESS_AUD": "",
+    // The two people's first names. Matched to emails by the PICKS_VOTERS secret.
+    "PICKS_NAMES": "Alex,Sam",
+    // Stops uploads before R2's free 10 GB is passed.
+    "PICKS_MAX_BYTES": "9000000000"
+  },
+  "d1_databases": [
+    {
+      "binding": "PICKS_DB",
+      "database_name": "photo-picks",
+      "database_id": "REPLACE_WITH_YOUR_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "photo-picks" }]
+}

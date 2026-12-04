@@ -1,0 +1,8 @@
+.wrangler/
+node_modules/
+.DS_Store
+.dev.vars
+.env*
+# Local caches and records of your own photo library
+.photos-cache*.json
+*.csv

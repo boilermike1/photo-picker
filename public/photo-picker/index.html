@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Photo picker demo</title>
+  <meta name="description" content="A try-it demo of a photo picker for two people: heart photos through three rounds down to a final number, then compare.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/photo-picker/app.css">
+  <style>
+    .intro { max-width: 720px; color: var(--ink-2); margin: 0 0 8px; }
+    .intro ol { padding-left: 20px; margin: 8px 0 0; }
+    .intro li { margin: 4px 0; }
+    .demo-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; margin: 14px 0 0; font-size: 14px; color: var(--ink-3); }
+  </style>
+</head>
+<body>
+<main class="picks">
+  <header>
+    <h1>Photo picker</h1>
+    <div class="head-links">
+      <a href="/">Home</a>
+      <p class="who" id="who"></p>
+    </div>
+  </header>
+
+  <div class="intro">
+    <p>This tool helps two people narrow thousands of photos to a final few. Each of you hearts photos on your own through three rounds, and the picks stay hidden until you've both finished. Then you compare.</p>
+    <ol>
+      <li>Heart the photos you like in round 1. Round 2 opens once you have between 5 and 20.</li>
+      <li>In round 2, heart again to get to 5–10. Round 3 must end on exactly 5.</li>
+      <li>Finish, then use Compare to see where you and Sam agree.</li>
+    </ol>
+    <p class="demo-bar">These are generated images, and everything stays in your browser. Sam is simulated and has already finished. <button type="button" class="link" id="reset">Start over</button></p>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="Collections"></nav>
+
+  <section id="panel" hidden>
+    <div class="rounds" id="rounds" role="group" aria-label="Rounds"></div>
+    <div class="status" id="status"></div>
+    <div class="filters" id="filters"></div>
+    <ul class="grid" id="grid"></ul>
+    <div id="compare"></div>
+    <div id="more"></div>
+  </section>
+
+  <p class="empty" id="empty" hidden></p>
+</main>
+
+<dialog id="viewer" aria-label="Photo viewer">
+  <div class="v-top">
+    <span id="v-count"></span>
+    <span id="v-title"></span>
+    <button type="button" id="v-close" aria-label="Close">✕</button>
+  </div>
+  <div class="v-stage" id="v-stage"><img id="v-img" alt=""></div>
+  <div class="v-bottom">
+    <button type="button" id="v-prev" aria-label="Previous photo">‹</button>
+    <button type="button" id="v-heart" class="v-heart"></button>
+    <button type="button" id="v-next" aria-label="Next photo">›</button>
+    <button type="button" id="v-remove" class="v-remove" hidden>Remove</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script type="module" src="/photo-picker/demo.js"></script>
+</body>
+</html>

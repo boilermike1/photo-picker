@@ -1,0 +1,17 @@
+:root {
+  --bg: #F6F3EC; --ink: #1C2430; --ink-2: #4A5361; --ink-3: #7A8290; --line: rgba(28, 36, 48, 0.12);
+  --tile: #FFFFFF; --navy: #1F3A5F; --navy-ink: #FFFFFF; --stone: #ECE8DF; --accent: #C2562B;
+  --font-display: "Source Serif 4", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161D; --ink: #ECEEF2; --ink-2: #B4BBC6; --ink-3: #8790A0; --line: rgba(236, 238, 242, 0.12);
+    --tile: #1B212B; --navy: #2A4C78; --stone: #222831; --accent: #F08A5D;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.15; margin: 0; }
